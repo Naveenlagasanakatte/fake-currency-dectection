@@ -1,56 +1,126 @@
-# Fake-Currency-Detection-System
+# Indian Currency Intelligence System
 
-Detects Counterfeit Indian Currency using Image Processing Techniques
+A Python-powered web application for experimental visual screening of Indian ₹500 banknote images. It combines the project's legacy ORB, SSIM, bleed-line and number-panel methods with a FastAPI backend and responsive browser interface.
 
-## 	Overview
-The aim of this project is to test the authenticity of Indian currency notes by preparing a system which takes the image of currency bill as input and gives the ﬁnal result by applying various image processing and computer vision techniques and algorithms. 
-This project uses plain Python scripts (`.py`); the Jupyter notebook files have been removed. **OpenCV** is used for image processing and **Tkinter** is used for the GUI.
+> **Important:** This is not an official banknote authentication service. Its similarity scores are not calibrated probabilities of authenticity. Do not rely on this tool as the sole basis for accepting or rejecting currency.
 
-## Libraries and Tools
-1. OpenCV
-2. Tkinter
-3. Numpy
-4. Matplotlib
+## Features
 
-## Dataset
-This project is intended for Indian currency notes of denominations 500 and 2000. The available Python analysis currently supports 500-denomination notes; 2000-denomination analysis is not included. The dataset used for this purpose is included in this repository and has been custom-built by collecting necessary images from various sources. Refer to the project report for more information.
+- Upload and analyse JPG, JPEG, PNG, WEBP and BMP images.
+- Upload PDFs for bounded page rendering and page-specific screening.
+- Upload MP4, MOV and AVI videos for bounded sampled-frame screening.
+- Capture and analyse a browser webcam frame (localhost or HTTPS).
+- Review scan history, database-backed dashboard statistics and feature findings.
+- Download a PDF report and inspect saved annotations and extracted media frames.
+- SQLite persistence through SQLAlchemy, with Alembic migrations.
 
-## Structure
-1. **Dataset:** Contains all necessary images. This directory also contains images of real 500 and 2000 rupee notes which you can use to test the system. Read the report to know more about structure of dataset.
-2. **Fake Notes:** Contains images of fake 500 and 2000 rupee notes. You can use these images to test the system if you want.
-3. **500_Testing.py:** Processes an input image of a 500 denomination currency bill.
-4. **controller.py:** Runs the application workflow and displays the output.
-5. **gui_1.py:** Provides the GUI for selecting the image and denomination.
-6. **gui_2.py:** Displays the analysis results.
-7. **FAKE_CURRENCY_DETECTOR_REPORT:** Report of this project. This file contains the complete information of the project. Refer to this report file for methodology, snapshots, results and other details regarding this project.
+The analysis currently supports ₹500 notes. The presence of ₹2,000 source images in the preserved dataset does not mean ₹2,000 analysis is implemented.
 
-## Working
+## Requirements
 
-1. Install the required Python packages:
+- Python 3.10 or later
+- Windows, macOS or Linux
+- A modern browser; webcam access requires localhost or HTTPS
+
+## Run locally on Windows
+
+Open PowerShell at the repository root:
 
 ```powershell
-python -m pip install opencv-python numpy matplotlib scikit-image Pillow
+cd .\backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
 
-2. From the project root, run:
+Edit `backend\.env` and set `API_KEY` to a private local key. For example, generate one in PowerShell:
 
 ```powershell
-cd .\Project_files
-python controller.py
+[guid]::NewGuid().ToString("N")
 ```
 
-3. This opens a GUI window:
-	- Click 'Select An Image'. 
-	- Browse the input image of the currency note that you want to authenticate. Sample images of currency notes (both real and fake) are already present in the dataset. You can select an image from there too. 
-	- Choose the denomination of the currency note.
-	- Click 'Submit' button
-4. Select 'Click To Continue' in the processing window and wait for the analysis to finish.
-5. The results appear in another GUI window, showing:
-	- Input image
-	- Result statement (Number of features that are authentic)
-	- Image of each feature of input currency note
-	- Average and Maximum Similarity score (SSIM score) of each feature
-	- Status of each feature (Pass/ Fail)
+Copy the generated value into `.env` as `API_KEY=...`, then run:
 
-## That's all
-That's all about this project, folks!
+```powershell
+python -m alembic upgrade head
+python -m uvicorn app.main:app --reload
+```
+
+Open:
+
+- Web application: <http://127.0.0.1:8000/>
+- Swagger API documentation: <http://127.0.0.1:8000/docs>
+- Health check: <http://127.0.0.1:8000/api/v1/health>
+
+The browser asks for the API key when it first requests protected data and keeps it in `sessionStorage` for that browser tab/session. Do not use the example placeholder key. Keep `.env` private.
+
+## API overview
+
+All endpoints are under `/api/v1`.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | API, database and CV-template status |
+| POST | `/upload/image` | Store an image for analysis |
+| POST | `/upload/pdf` | Process bounded PDF pages |
+| POST | `/upload/video` | Process sampled video frames |
+| POST | `/camera/analyze` | Analyse a captured browser frame |
+| POST | `/analyze/{scan_id}` | Analyse an uploaded image |
+| GET | `/scans` | Search and paginate scan history |
+| GET | `/scans/{scan_id}` | Read scan and analysis details |
+| DELETE | `/scans/{scan_id}` | Delete a scan and its associated files |
+| GET | `/scans/{scan_id}/preview` | Retrieve original uploaded media |
+| GET | `/scans/{scan_id}/annotations` | Retrieve saved image annotation |
+| GET | `/scans/{scan_id}/frames` | List PDF page/video frame artifacts |
+| GET | `/scans/{scan_id}/report` | Generate/download a PDF report |
+| GET | `/dashboard/stats` | Read database-derived dashboard counts |
+
+Protected API requests use the `X-API-Key` header. The health endpoint and Swagger schema are public. See [API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) for request and response details.
+
+## Configuration
+
+`backend/.env.example` lists supported settings, including:
+
+- `DATABASE_URL` and `UPLOAD_DIR`
+- `API_KEY` and `ALLOWED_ORIGINS`
+- Image, PDF and video upload/processing limits
+- Video sampling interval and maximum sampled frames
+- PDF page limit and render resolution
+- Logging level and upload retention period
+
+The SQLite database and uploaded files are created under `backend/data/` by default and are excluded from Git.
+
+## Tests
+
+From the repository root:
+
+```powershell
+python -m pip install -r .\Project_files\requirements.txt
+python -m pip install -r .\backend\requirements.txt
+python -m pytest .\Project_files\tests .\backend\tests -q
+```
+
+The test suites cover the computer-vision engine, API validation, real dataset image analysis, PDF/video/camera workflows, reports, preview, scan history and database relationships.
+
+## Project layout
+
+- `backend/` — FastAPI application, SQLAlchemy models, migrations and API tests
+- `frontend/` — HTML, CSS and vanilla JavaScript web interface
+- `Project_files/currency_intelligence/` — independent CV engine
+- `Project_files/Dataset/` — preserved reference and note datasets
+- `Project_files/Fake Notes/` — preserved fake-note examples
+- `docs/` — technical assessment, API, deployment and implementation documentation
+
+The original Tkinter scripts are preserved for reference and are separate from the web application's analysis workflow.
+
+## Limitations and responsible use
+
+- The CV thresholds are historical project values and have not been calibrated as authenticity probabilities.
+- The reference dataset is limited and is not sufficient to establish scientific accuracy.
+- PDF analysis processes bounded pages; video analysis processes sampled frames. Neither implies complete document/video authentication.
+- Character-like regions in the number panel do not establish that a serial number is genuine.
+- Local single-user access uses one configured API key, not individual accounts or per-user ownership. Do not expose this deployment to an untrusted network without adding proper user authentication and authorization.
+- PDF/video work is synchronous and subject to configured size, duration, resolution, page and frame limits.
+
+For production, configure HTTPS, restrictive CORS origins, persistent database/storage paths and a production ASGI deployment. See [DEPLOYMENT.md](docs/DEPLOYMENT.md).
