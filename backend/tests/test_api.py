@@ -13,6 +13,7 @@ UPLOAD_PATH = Path(TEMP_DB) / "uploads"
 os.environ["DATABASE_URL"] = f"sqlite:///{DATABASE_PATH.as_posix()}"
 os.environ["UPLOAD_DIR"] = UPLOAD_PATH.as_posix()
 os.environ["ALLOWED_ORIGINS"] = "http://localhost"
+os.environ["AUTH_ENABLED"] = "true"
 os.environ["API_KEY"] = "test-api-key"
 
 from app.core.config import settings
@@ -50,10 +51,29 @@ def test_health(client):
     assert response.json()["computer_vision_available"] is True
 
 
-def test_protected_endpoint_requires_api_key():
+def test_protected_endpoint_requires_api_key(monkeypatch):
+    monkeypatch.setattr(settings, "auth_enabled", True)
     with TestClient(app) as unauthenticated:
         response = unauthenticated.get("/api/v1/scans")
     assert response.status_code == 401
+
+
+def test_upload_and_analysis_work_without_api_key_when_auth_is_disabled(
+    client,
+    monkeypatch,
+):
+    monkeypatch.setattr(settings, "auth_enabled", False)
+    client.headers.clear()
+    upload = client.post(
+        "/api/v1/upload/image",
+        files={"file": ("500_s1.jpg", DATASET_IMAGE.read_bytes(), "image/jpeg")},
+    )
+    assert upload.status_code == 200
+
+    scan_id = upload.json()["scan_id"]
+    response = client.post(f"/api/v1/analyze/{scan_id}")
+    assert response.status_code == 200
+    assert response.json()["processing_status"] == "COMPLETED"
 
 
 def test_image_upload_success(client):

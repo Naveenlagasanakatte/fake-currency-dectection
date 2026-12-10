@@ -46,14 +46,6 @@ python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Edit `backend\.env` and set `API_KEY` to a private local key. For example, generate one in PowerShell:
-
-```powershell
-[guid]::NewGuid().ToString("N")
-```
-
-Copy the generated value into `.env` as `API_KEY=...`, then run:
-
 ```powershell
 python -m alembic upgrade head
 python -m uvicorn app.main:app --reload
@@ -65,13 +57,13 @@ Open:
 - Swagger API documentation: <http://127.0.0.1:8000/docs>
 - Health check: <http://127.0.0.1:8000/api/v1/health>
 
-The browser asks for the API key when it first requests protected data and keeps it in `sessionStorage` for that browser tab/session. Do not use the example placeholder key. Keep `.env` private.
+The browser app does not require an API key in this demo configuration. API-key checks can be enabled for API clients by setting `AUTH_ENABLED=true` and configuring a private `API_KEY`.
 
 ## Deploy to Render
 
-The repository includes a Render Blueprint in `render.yaml`. In Render, choose **New > Blueprint**, connect this repository, and apply the blueprint. Render generates `API_KEY` as a secret; retrieve it from the service's environment settings and share it only with intended users.
+The repository includes a Render Blueprint in `render.yaml`. In Render, choose **New > Blueprint**, connect this repository, and apply the blueprint. The demo is configured for public, key-free access.
 
-The included free service uses local SQLite and temporary instance storage. Scan history and uploaded files can be lost when the service restarts or redeploys. The app has one shared API key rather than individual user accounts, so everyone with that key shares the same scan history and can delete scans. Use persistent storage and add per-user authentication before using it for sensitive or multi-user workloads. See [deployment notes](docs/DEPLOYMENT.md).
+The included free service uses local SQLite and temporary instance storage. Scan history and uploaded files can be lost when the service restarts or redeploys. Everyone can upload and analyze files, view the same scan history, and delete scans. Do not upload sensitive files. Add user authentication and per-user authorization before using this for private or multi-user workloads. See [deployment notes](docs/DEPLOYMENT.md).
 
 ## API overview
 
@@ -94,14 +86,14 @@ All endpoints are under `/api/v1`.
 | GET | `/scans/{scan_id}/report` | Generate/download a PDF report |
 | GET | `/dashboard/stats` | Read database-derived dashboard counts |
 
-Protected API requests use the `X-API-Key` header. The health endpoint and Swagger schema are public. See [API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) for request and response details.
+The Render demo API is public and does not require an `X-API-Key` header. For other deployments, set `AUTH_ENABLED=true` and `API_KEY` to protect API endpoints; the health endpoint and Swagger schema remain public. See [API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) for request and response details.
 
 ## Configuration
 
 `backend/.env.example` lists supported settings, including:
 
 - `DATABASE_URL` and `UPLOAD_DIR`
-- `API_KEY` and `ALLOWED_ORIGINS`
+- `AUTH_ENABLED`, `API_KEY` and `ALLOWED_ORIGINS`
 - Image, PDF and video upload/processing limits
 - Video sampling interval and maximum sampled frames
 - PDF page limit and render resolution

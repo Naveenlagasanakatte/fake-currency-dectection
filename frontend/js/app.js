@@ -13,12 +13,6 @@ function toast(message) {
 
 async function api(path, options = {}) {
   const headers = new Headers(options.headers || {});
-  let apiKey = sessionStorage.getItem("currency_api_key");
-  if (!apiKey) {
-    apiKey = window.prompt("Enter the API key configured for this server:");
-    if (apiKey) sessionStorage.setItem("currency_api_key", apiKey);
-  }
-  if (apiKey) headers.set("X-API-Key", apiKey);
   const response = await fetch(path, { ...options, headers });
   let payload = null;
   try {
@@ -30,13 +24,8 @@ async function api(path, options = {}) {
   return payload;
 }
 
-async function downloadAuthenticatedFile(path, filename) {
-  const apiKey = sessionStorage.getItem("currency_api_key");
-  if (!apiKey) {
-    toast("Enter the server API key before downloading.");
-    return;
-  }
-  const response = await fetch(path, { headers: { "X-API-Key": apiKey } });
+async function downloadFile(path, filename) {
+  const response = await fetch(path);
   if (!response.ok) {
     throw new Error(`Download failed (${response.status})`);
   }
@@ -49,10 +38,8 @@ async function downloadAuthenticatedFile(path, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-async function loadAuthenticatedPreview(path, elementId) {
-  const apiKey = sessionStorage.getItem("currency_api_key");
-  if (!apiKey) return;
-  const response = await fetch(path, { headers: { "X-API-Key": apiKey } });
+async function loadPreview(path, elementId) {
+  const response = await fetch(path);
   if (!response.ok) return;
   const blob = await response.blob();
   const element = document.getElementById(elementId);
@@ -95,7 +82,7 @@ function historyRows(items) {
         <td>${escapeHtml(item.processing_status)}</td>
         <td><div class="table-actions">
           <button class="secondary-button" onclick="location.hash='#analysis/${item.scan_id}'">View</button>
-          <button class="secondary-button" onclick="downloadAuthenticatedFile('/api/v1/scans/${item.scan_id}/report','currency-${item.scan_id.slice(0,8)}.pdf')">Report</button>
+          <button class="secondary-button" onclick="downloadFile('/api/v1/scans/${item.scan_id}/report','currency-${item.scan_id.slice(0,8)}.pdf')">Report</button>
         </div></td>
       </tr>`).join("")}</tbody></table></div>`;
 }
@@ -238,8 +225,8 @@ async function renderAnalysis(scanId) {
           <p><strong>Duration:</strong> ${scan.processing_duration == null ? "Unavailable" : `${scan.processing_duration.toFixed(3)} seconds`}</p>
           <p><strong>Timestamp:</strong> ${new Date(scan.created_at).toLocaleString()}</p>
           <div style="display:flex;gap:8px;margin-top:14px">
-            <button class="primary-button" onclick="downloadAuthenticatedFile('/api/v1/scans/${encodeURIComponent(scanId)}/report','currency-${scanId.slice(0,8)}.pdf')">Download report</button>
-            <button class="secondary-button" onclick="downloadAuthenticatedFile('/api/v1/scans/${encodeURIComponent(scanId)}/annotations','currency-${scanId.slice(0,8)}-annotation.jpg')">Annotations</button>
+            <button class="primary-button" onclick="downloadFile('/api/v1/scans/${encodeURIComponent(scanId)}/report','currency-${scanId.slice(0,8)}.pdf')">Download report</button>
+            <button class="secondary-button" onclick="downloadFile('/api/v1/scans/${encodeURIComponent(scanId)}/annotations','currency-${scanId.slice(0,8)}-annotation.jpg')">Annotations</button>
           </div>
         </div></article>
       </div>
@@ -262,7 +249,7 @@ async function renderAnalysis(scanId) {
         `<p><strong>${frame.timestamp_seconds.toFixed(2)} seconds:</strong> ${formatAssessment(frame.assessment)} — ${frame.passed_features} passed checks</p>`).join("")}</div></article>` : ""}
       <div class="alert alert-info" style="margin-top20px">This is an experimental visual-screening tool, not an official banknote authentication service or calibrated probability.</div>`;
     if (scan.media_type.startsWith("image/")) {
-      loadAuthenticatedPreview(`/api/v1/scans/${encodeURIComponent(scanId)}/preview`, "originalPreview");
+      loadPreview(`/api/v1/scans/${encodeURIComponent(scanId)}/preview`, "originalPreview");
     }
   } catch (error) {
     app.innerHTML = `<div class="alert alert-error">${escapeHtml(error.message)}</div>`;

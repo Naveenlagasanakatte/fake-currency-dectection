@@ -9,6 +9,8 @@ from app.core.exceptions import AppError
 
 
 def require_api_key(x_api_key: str | None = Header(default=None)) -> None:
+    if not settings.auth_enabled:
+        return
     if not settings.api_key:
         raise AppError(
             "API key is not configured. Set API_KEY in the server environment.",

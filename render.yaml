@@ -9,8 +9,8 @@ services:
     envVars:
       - key: APP_ENV
         value: production
-      - key: API_KEY
-        generateValue: true
+      - key: AUTH_ENABLED
+        value: "false"
       - key: DATABASE_URL
         value: sqlite:///./data/currency.db
       - key: UPLOAD_DIR

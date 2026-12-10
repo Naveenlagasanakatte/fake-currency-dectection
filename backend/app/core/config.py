@@ -8,6 +8,10 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
+AUTH_ENABLED_VALUE = os.getenv("AUTH_ENABLED", "false").strip().lower()
+if AUTH_ENABLED_VALUE not in {"true", "false"}:
+    raise ValueError("AUTH_ENABLED must be either 'true' or 'false'.")
+
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 PROJECT_ROOT = BACKEND_ROOT.parent
@@ -23,6 +27,7 @@ def resolve_path(value: str) -> Path:
 class Settings:
     app_env: str = os.getenv("APP_ENV", "development")
     app_version: str = os.getenv("APP_VERSION", "1.0.0")
+    auth_enabled: bool = AUTH_ENABLED_VALUE == "true"
     api_key: str = os.getenv("API_KEY", "")
     database_url: str = os.getenv(
         "DATABASE_URL",

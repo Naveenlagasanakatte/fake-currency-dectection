@@ -53,13 +53,7 @@ Live Uvicorn startup passed. Verified assets:
 
 ## API Key Setup
 
-Set `API_KEY` in `backend/.env` before using protected endpoints:
-
-```dotenv
-API_KEY=replace-with-a-long-random-local-api-key
-```
-
-The frontend stores the entered key in `sessionStorage` only. The key is not committed to source control.
+API-key authentication is optional and controlled by `AUTH_ENABLED`. It is disabled in the public Render demo, so the browser app requires no key. For API-only deployments that need key protection, set `AUTH_ENABLED=true` and configure a private `API_KEY`; clients must send it in the `X-API-Key` header.
 
 ## Remaining Production Requirements
 
