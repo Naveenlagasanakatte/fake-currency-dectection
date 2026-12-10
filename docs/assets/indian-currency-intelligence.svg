@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">Indian Currency Intelligence</title>
+  <desc id="description">A white rupee symbol on a blue rounded square.</desc>
+  <rect width="128" height="128" rx="28" fill="#2f80ed"/>
+  <text x="64" y="92" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="82" font-weight="800" text-anchor="middle">₹</text>
+</svg>

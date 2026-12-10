@@ -1,8 +1,18 @@
-# Indian Currency Intelligence System
+<p align="center">
+  <img src="docs/assets/indian-currency-intelligence.svg" alt="Indian Currency Intelligence logo: a white rupee symbol on a blue rounded square" width="112">
+</p>
 
-[GitHub repository](https://github.com/Naveenlagasanakatte/fake-currency-dectection)
+<h1 align="center">Indian Currency Intelligence System</h1>
 
-A Python-powered web application for experimental visual screening of Indian ₹500 banknote images. It combines the project's legacy ORB, SSIM, bleed-line and number-panel methods with a FastAPI backend and responsive browser interface.
+<p align="center">
+  <a href="https://fake-currency-detection-yugu.onrender.com/">Open the live project</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Naveenlagasanakatte/fake-currency-dectection">GitHub repository</a>
+</p>
+
+<p align="center">
+  A Python-powered web application for experimental visual screening of Indian ₹500 banknote images, combining legacy ORB, SSIM, bleed-line and number-panel methods with a FastAPI backend and responsive browser interface.
+</p>
 
 > **Important:** This is not an official banknote authentication service. Its similarity scores are not calibrated probabilities of authenticity. Do not rely on this tool as the sole basis for accepting or rejecting currency.
 
