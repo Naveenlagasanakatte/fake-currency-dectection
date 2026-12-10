@@ -57,6 +57,12 @@ Open:
 
 The browser asks for the API key when it first requests protected data and keeps it in `sessionStorage` for that browser tab/session. Do not use the example placeholder key. Keep `.env` private.
 
+## Deploy to Render
+
+The repository includes a Render Blueprint in `render.yaml`. In Render, choose **New > Blueprint**, connect this repository, and apply the blueprint. Render generates `API_KEY` as a secret; retrieve it from the service's environment settings and share it only with intended users.
+
+The included free service uses local SQLite and temporary instance storage. Scan history and uploaded files can be lost when the service restarts or redeploys. The app has one shared API key rather than individual user accounts, so everyone with that key shares the same scan history and can delete scans. Use persistent storage and add per-user authentication before using it for sensitive or multi-user workloads. See [deployment notes](docs/DEPLOYMENT.md).
+
 ## API overview
 
 All endpoints are under `/api/v1`.
