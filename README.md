@@ -53,9 +53,9 @@ python -m uvicorn app.main:app --reload
 
 Open:
 
-- Web application: <http://127.0.0.1:8000/>
-- Swagger API documentation: <http://127.0.0.1:8000/docs>
-- Health check: <http://127.0.0.1:8000/api/v1/health>
+- Web application: <https://fake-currency-detection-yugu.onrender.com/>
+- Swagger API documentation: <https://fake-currency-detection-yugu.onrender.com/docs>
+- Health check: <https://fake-currency-detection-yugu.onrender.com/api/v1/health>
 
 The browser app does not require an API key in this demo configuration. API-key checks can be enabled for API clients by setting `AUTH_ENABLED=true` and configuring a private `API_KEY`.
 
