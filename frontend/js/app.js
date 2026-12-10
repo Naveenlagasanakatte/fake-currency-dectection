@@ -15,7 +15,7 @@ async function api(path, options = {}) {
   const headers = new Headers(options.headers || {});
   let apiKey = sessionStorage.getItem("currency_api_key");
   if (!apiKey) {
-    apiKey = window.prompt("Enter the local API key configured by the server:");
+    apiKey = window.prompt("Enter the API key configured for this server:");
     if (apiKey) sessionStorage.setItem("currency_api_key", apiKey);
   }
   if (apiKey) headers.set("X-API-Key", apiKey);
@@ -33,7 +33,7 @@ async function api(path, options = {}) {
 async function downloadAuthenticatedFile(path, filename) {
   const apiKey = sessionStorage.getItem("currency_api_key");
   if (!apiKey) {
-    toast("Enter the local API key before downloading.");
+    toast("Enter the server API key before downloading.");
     return;
   }
   const response = await fetch(path, { headers: { "X-API-Key": apiKey } });
